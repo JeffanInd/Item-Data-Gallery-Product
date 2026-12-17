@@ -852,64 +852,125 @@ kodeSelector.onchange = function () {
     showItem(currentIndex);
 };
 
-// ========================================================
-// SEARCH
-// ========================================================
-KodeSearch.oninput =
-    function () {
-        const term =
-            this.value
-                .trim()
-                .toUpperCase();
-        if (!term) {
-            resetGallery();
-            return;
+
+ // ========================================================
+ // SMART SEARCH ITEM CODE + ITEM NAME
+ // MULTI SEARCH SUPPORT
+ // ========================================================
+
+KodeSearch.oninput = function () {
+
+    const rawTerm = this.value.trim();
+
+    if (!rawTerm) {
+        resetGallery();
+        return;
+    }
+
+    // Normalisasi pencarian
+    function normalizeSearch(value) {
+        return String(value || "")
+            .toLowerCase()
+            .trim()
+            .replace(/\s+/g, " ");
+    }
+
+    // Mendukung beberapa keyword:
+    // ABC001, ABC002
+    // Bowl, Chair
+    // ABC001; Bowl
+    const searchTerms = rawTerm
+        .split(/[,;\n]+/)
+        .map(term => normalizeSearch(term))
+        .filter(Boolean);
+
+    // Cari seluruh data berdasarkan kode dan nama
+    filteredItems = sortedKeys().filter(key => {
+
+        const item = data[key];
+
+        if (!item) return false;
+
+        const itemCode = normalizeSearch(
+            item.kode || key
+        );
+
+        const itemName = normalizeSearch(
+            item.nama
+        );
+
+        return searchTerms.some(term => {
+
+            return (
+                itemCode.includes(term) ||
+                itemName.includes(term)
+            );
+
+        });
+
+    });
+
+    // Reset dropdown
+    kategoriSelector.value = "";
+    kodeSelector.value = "";
+    vendorSelector.value = "";
+
+    currentMode = "search";
+    currentIndex = 0;
+
+    // Tidak ditemukan
+    if (filteredItems.length === 0) {
+
+        itemDetail.style.display = "block";
+
+        itemDetail.innerHTML = `
+            <div class="item-card">
+
+                <strong>ITEM NOT FOUND</strong>
+
+                <div class="item-row">
+                    Search Keyword:
+                    ${escapeHtml(rawTerm)}
+                </div>
+
+                <div class="item-row">
+                    Search by Item Code or Item Name.
+                </div>
+
+            </div>
+        `;
+
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+
+        if (deleteItemButton) {
+            deleteItemButton.disabled = true;
         }
-        filteredItems =
-            sortedKeys()
-                .filter(
-                    k =>
-                        k.includes(term)
-                );
 
-        if (filteredItems.length) {
-            currentMode =
-                "search";
-            currentIndex =
-                0;
-            showItem(0);
-            kategoriSelector.value =
-                "";
-            kodeSelector.value =
-                "";
-            vendorSelector.value =
-                "";
-        }
-        else {
-            itemDetail.style.display =
-                "block";
-            itemDetail.innerHTML = `
+        return;
+    }
 
-<div class="item-card">
+    // Satu hasil: tampilkan detail
+    if (filteredItems.length === 1) {
 
-    <strong>
-        Item code tidak ditemukan:
-        ${escapeHtml(term)}
-    </strong>
+        showItem(0);
 
-</div>
+    }
 
-`;
-            previousButton.disabled =
-                true;
-            nextButton.disabled =
-                true;
-            if (deleteItemButton) {
-                deleteItemButton.disabled =
-                    true;
-            }
-        }
-    };
+    // Banyak hasil: tampilkan seluruh item
+    else {
+
+        renderItemList(filteredItems);
+
+    }
+
+    // Informasi hasil pencarian
+    setStatus(
+        `${filteredItems.length.toLocaleString()} matching items found.`,
+        "success"
+    );
+
+};
 
 // ========================================================
 // SELECT CATEGORY
@@ -1041,29 +1102,23 @@ Data ini akan dihapus permanen.`
     catch (error) {
         console.error(error);
         if (deleteItemButton) {
-
             deleteItemButton.disabled =
                 false;
         }
-
         setStatus(
             `Gagal menghapus ${code}: ${error.message}`,
             "error"
         );
-
         alert(
             `Gagal menghapus item:
 ${error.message}`
         );
-
     }
-
 }
 
 
 window.deleteSelectedItem =
     deleteSelectedItem;
-
 // ========================================================
 // EXCEL IMPORT - LARGE DATA / UNLIMITED BATCH
 // ========================================================
@@ -1071,35 +1126,25 @@ window.deleteSelectedItem =
 async function uploadExcelToFirestore() {
 
     const file = excelFile?.files?.[0];
-
     if (!file) {
-
         alert(
             "Pilih file Excel terlebih dahulu."
         );
-
         return;
-
     }
-
-
     try {
 
         uploadExcelButton.disabled = true;
-
         setStatus(
             "Membaca file Excel...",
             "info"
         );
 
-
         // ================================================
         // READ EXCEL
         // ================================================
-
         const buffer =
             await file.arrayBuffer();
-
         const workbook =
             XLSX.read(
                 buffer,
@@ -1107,27 +1152,18 @@ async function uploadExcelToFirestore() {
                     type: "array"
                 }
             );
-
-
         if (
             !workbook.SheetNames ||
             workbook.SheetNames.length === 0
         ) {
-
             throw new Error(
                 "Sheet Excel tidak ditemukan."
             );
-
         }
-
-
         const sheetName =
             workbook.SheetNames[0];
-
         const worksheet =
             workbook.Sheets[sheetName];
-
-
         const rows =
             XLSX.utils.sheet_to_json(
                 worksheet,
@@ -1136,67 +1172,42 @@ async function uploadExcelToFirestore() {
                     raw: false
                 }
             );
-
-
         if (!rows.length) {
 
             throw new Error(
                 "Excel tidak memiliki data."
             );
-
         }
-
-
         console.log(
             "Total Excel rows:",
             rows.length
         );
-
-
         // ================================================
         // CONVERT EXCEL DATA
         // ================================================
-
         const items = [];
-
         const invalidRows = [];
-
         const duplicateRows = [];
-
         const seenCodes =
             new Set();
-
-
         rows.forEach(
             (row, index) => {
-
                 const excelRowNumber =
                     index + 2;
-
-
                 const code =
                     getExcelCode(row);
-
-
                 // ----------------------------------------
                 // NO CODE
                 // ----------------------------------------
-
                 if (!code) {
-
                     invalidRows.push(
                         excelRowNumber
                     );
-
                     return;
-
                 }
-
-
                 // ----------------------------------------
                 // DUPLICATE CODE
                 // ----------------------------------------
-
                 if (
                     seenCodes.has(code)
                 ) {
@@ -1207,41 +1218,24 @@ async function uploadExcelToFirestore() {
                         code:
                             code
                     });
-
                     return;
-
                 }
-
-
                 seenCodes.add(code);
-
-
                 // ----------------------------------------
                 // ITEM
                 // ----------------------------------------
-
                 const item =
                     excelRowToItem(row);
-
-
                 item.kode =
                     code;
-
-
                 items.push({
-
                     code:
                         code,
-
                     item:
                         item
-
                 });
-
             }
         );
-
-
         console.log(
             "Valid items:",
             items.length
@@ -1266,40 +1260,26 @@ async function uploadExcelToFirestore() {
 
         }
 
-
         // ================================================
         // FIRESTORE BATCH
         // ================================================
-
         /*
             Firestore maximum:
             500 writes / batch.
-
             Kita menggunakan 450 agar lebih aman.
         */
-
         const BATCH_SIZE = 450;
-
-
         const totalItems =
             items.length;
-
-
         const totalBatches =
             Math.ceil(
                 totalItems / BATCH_SIZE
             );
-
-
         let uploadedCount = 0;
-
-
         setStatus(
             `Memulai upload ${totalItems.toLocaleString()} item...`,
             "info"
         );
-
-
         // ================================================
         // UPLOAD EVERY BATCH
         // ================================================
@@ -1314,42 +1294,31 @@ async function uploadExcelToFirestore() {
                 (
                     batchNumber - 1
                 ) * BATCH_SIZE;
-
-
             const endIndex =
                 Math.min(
                     startIndex + BATCH_SIZE,
                     totalItems
                 );
-
-
             const batchItems =
                 items.slice(
                     startIndex,
                     endIndex
                 );
-
-
             console.log(
                 `Uploading batch ${batchNumber}/${totalBatches}`,
                 batchItems.length,
                 "items"
             );
-
-
             setStatus(
                 `Uploading batch ${batchNumber}/${totalBatches} — ${uploadedCount.toLocaleString()} / ${totalItems.toLocaleString()} item...`,
                 "info"
             );
 
-
             // ============================================
             // CREATE BATCH
             // ============================================
-
             const batch =
                 db.batch();
-
 
             batchItems.forEach(
                 ({ code, item }) => {
@@ -1373,42 +1342,27 @@ async function uploadExcelToFirestore() {
                 }
             );
 
-
             // ============================================
             // COMMIT
             // ============================================
-
             try {
-
                 await batch.commit();
-
-
                 uploadedCount +=
                     batchItems.length;
-
-
                 console.log(
                     `Batch ${batchNumber} completed.`,
                     `${uploadedCount}/${totalItems}`
                 );
-
-
                 setStatus(
                     `Upload berjalan: ${uploadedCount.toLocaleString()} / ${totalItems.toLocaleString()} item`,
                     "info"
                 );
-
-
             }
-
             catch (batchError) {
-
                 console.error(
                     `Batch ${batchNumber} ERROR:`,
                     batchError
                 );
-
-
                 throw new Error(
                     `Upload berhenti pada batch ${batchNumber}/${totalBatches} ` +
                     `(${startIndex + 1}-${endIndex}).
@@ -1426,61 +1380,40 @@ async function uploadExcelToFirestore() {
                         batchError.message || "-"
                     }`
                 );
-
             }
-
         }
-
-
         // ================================================
         // RELOAD FIRESTORE DATA
         // ================================================
-
         setStatus(
             "Upload selesai. Memuat ulang data...",
             "info"
         );
-
-
         await loadItemsFromFirestore();
-
-
         // ================================================
         // RESULT
         // ================================================
-
         let resultMessage =
             `${uploadedCount.toLocaleString()} item berhasil di-upload.`;
-
-
         if (
             invalidRows.length > 0
         ) {
-
             resultMessage +=
                 `\n\n${
                     invalidRows.length
                 } baris tidak memiliki kode item.`;
-
         }
-
-
         if (
             duplicateRows.length > 0
         ) {
-
             resultMessage +=
                 `\n${
                     duplicateRows.length
                 } baris duplicate dilewati.`;
-
         }
-
-
         console.log(
             "================================"
         );
-
         console.log(
             "UPLOAD FINISHED"
         );
@@ -1514,25 +1447,17 @@ async function uploadExcelToFirestore() {
         alert(
             resultMessage
         );
-
-
         // Reset file picker
-
         excelFile.value = "";
-
-
     }
 
     catch (error) {
-
         console.error(
             "================================"
         );
-
         console.error(
             "EXCEL UPLOAD ERROR"
         );
-
         console.error(
             error
         );
@@ -1540,54 +1465,39 @@ async function uploadExcelToFirestore() {
         console.error(
             "================================"
         );
-
-
         setStatus(
             `Upload gagal: ${
                 error.message
             }`,
             "error"
         );
-
-
         alert(
             `UPLOAD EXCEL GAGAL
-
 ${error.message}`
         );
 
     }
-
     finally {
 
         uploadExcelButton.disabled =
             false;
-
     }
-
 }
-
 
 // ========================================================
 // BUTTON
 // ========================================================
-
 if (uploadExcelButton) {
-
     uploadExcelButton.addEventListener(
         "click",
         uploadExcelToFirestore
     );
-
 }
-
 
 // ========================================================
 // RESET
 // ========================================================
-
 function resetGallery() {
-
     currentMode =
         "menu";
 
