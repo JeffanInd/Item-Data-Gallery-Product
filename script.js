@@ -1,4 +1,3 @@
-
 const firebaseConfig = {
   apiKey: "AIzaSyBTtzq1S6svwLAq4T94XkqjUYKcQYt9LAw",
   authDomain: "item-data-gallery.firebaseapp.com",
@@ -362,9 +361,10 @@ async function loadItemsFromFirestore() {
             if (code) {
 
                 data[code] = {
-                    ...item,
-                    kode: code
-                };
+                ...item,
+                kode: code,
+                _docId: doc.id
+            };
 
             }
 
@@ -467,7 +467,6 @@ function initDropdowns() {
 // ========================================================
 // DISPLAY SINGLE ITEM
 // ========================================================
-
 function showItem(index) {
 
     if (
@@ -484,27 +483,20 @@ function showItem(index) {
     const item =
         data[key];
 
-
     if (!item) return;
-
-
     itemDetail.style.display =
         "block";
-
 
     itemDetail.innerHTML = `
 
 <div class="item-card">
-
     <div class="item-info">
-
         <div class="item-row">
             <span class="item-label">
                 Vendor :
             </span>
             ${escapeHtml(item.vendor || "-")}
         </div>
-
 
         <div class="item-row">
             <span class="item-label">
@@ -513,14 +505,12 @@ function showItem(index) {
             ${escapeHtml(key)}
         </div>
 
-
         <div class="item-row">
             <span class="item-label">
                 Item Name :
             </span>
             ${escapeHtml(item.nama)}
         </div>
-
 
         <div class="item-row">
             <span class="item-label">
@@ -529,14 +519,12 @@ function showItem(index) {
             ${escapeHtml(item.kategori)}
         </div>
 
-
         <div class="item-row">
             <span class="item-label">
                 Sub Category :
             </span>
             ${escapeHtml(item.subkategori)}
         </div>
-
 
         <div class="item-row">
             <span class="item-label">
@@ -545,14 +533,12 @@ function showItem(index) {
             ${escapeHtml(item.warna)}
         </div>
 
-
         <div class="item-row">
             <span class="item-label">
                 Tier :
             </span>
             ${escapeHtml(item.tier)}
         </div>
-
 
         <div class="item-row">
             <span class="item-label">
@@ -578,9 +564,14 @@ function showItem(index) {
             ${escapeHtml(item.keterangan)}
         </div>
 
-
-        <div class="item-delete-area">
-
+            <div class="item-delete-area">
+            <button
+                type="button"
+                class="edit-item-button"
+                onclick="editSelectedItem()"
+            >
+                ✏️ Edit This Item
+            </button>
             <button
                 type="button"
                 class="delete-item-button"
@@ -588,11 +579,9 @@ function showItem(index) {
             >
                 🗑️ Delete This Item
             </button>
-
         </div>
 
     </div>
-
 
     <div class="item-image-box">
 
@@ -624,25 +613,382 @@ function showItem(index) {
 
 `;
 
-
     previousButton.disabled =
         currentIndex === 0;
-
-
     nextButton.disabled =
         currentIndex ===
         filteredItems.length - 1;
-
 
     if (deleteItemButton) {
 
         deleteItemButton.disabled =
             false;
-
     }
+}
+
+// ========================================================
+// EDIT ITEM
+// ========================================================
+
+function editSelectedItem() {
+
+    const code = filteredItems[currentIndex];
+
+    if (!code || !data[code]) {
+        alert("Silakan pilih item terlebih dahulu.");
+        return;
+    }
+
+    const item = data[code];
+
+    itemDetail.innerHTML = `
+
+    <div class="item-card">
+
+        <h3>Edit Item Data</h3>
+
+        <form id="editItemForm">
+
+            <div class="edit-form-grid">
+
+                <div class="edit-field">
+                    <label>Vendor</label>
+                    <input
+                        type="text"
+                        id="editVendor"
+                        value="${escapeHtml(item.vendor)}"
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label>Item Code</label>
+                    <input
+                        type="text"
+                        id="editKode"
+                        value="${escapeHtml(item.kode || code)}"
+                        required
+                    >
+                </div>
+
+                <div class="edit-field full-width">
+                    <label>Item Name</label>
+                    <textarea
+                        id="editNama"
+                        required
+                    >${escapeHtml(item.nama)}</textarea>
+                </div>
+
+                <div class="edit-field">
+                    <label>Category</label>
+                    <input
+                        type="text"
+                        id="editKategori"
+                        value="${escapeHtml(item.kategori)}"
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label>Sub Category</label>
+                    <input
+                        type="text"
+                        id="editSubkategori"
+                        value="${escapeHtml(item.subkategori)}"
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label>Color</label>
+                    <input
+                        type="text"
+                        id="editWarna"
+                        value="${escapeHtml(item.warna)}"
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label>Tier</label>
+                    <input
+                        type="text"
+                        id="editTier"
+                        value="${escapeHtml(item.tier)}"
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label>CBM</label>
+                    <input
+                        type="text"
+                        id="editCbm"
+                        value="${escapeHtml(item.cbm)}"
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label>HTS Code</label>
+                    <input
+                        type="text"
+                        id="editHts"
+                        value="${escapeHtml(item.hts)}"
+                    >
+                </div>
+
+                <div class="edit-field full-width">
+                    <label>Image URL</label>
+                    <input
+                        type="url"
+                        id="editGambar"
+                        value="${escapeHtml(item.gambar)}"
+                    >
+                </div>
+
+                <div class="edit-field full-width">
+                    <label>Descriptions</label>
+                    <textarea
+                        id="editKeterangan"
+                    >${escapeHtml(item.keterangan)}</textarea>
+                </div>
+
+            </div>
+
+            <div class="edit-action-area">
+
+                <button
+                    type="submit"
+                    class="save-item-button"
+                    id="saveEditButton"
+                >
+                    💾 SAVE CHANGES
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel-edit-button"
+                    onclick="cancelEditItem()"
+                >
+                    CANCEL
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    `;
+
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+
+    if (deleteItemButton) {
+        deleteItemButton.disabled = true;
+    }
+
+    document.getElementById("editItemForm")
+        .addEventListener("submit", saveEditedItem);
 
 }
 
+
+// ========================================================
+// SAVE EDITED ITEM TO FIRESTORE
+// ========================================================
+
+async function saveEditedItem(event) {
+
+    event.preventDefault();
+
+    const oldCode = filteredItems[currentIndex];
+
+    if (!oldCode || !data[oldCode]) {
+        alert("Data item tidak ditemukan.");
+        return;
+    }
+
+    const oldItem = data[oldCode];
+
+    const newCode = normalizeText(
+        document.getElementById("editKode").value
+    ).toUpperCase();
+
+    if (!newCode) {
+        alert("Item Code tidak boleh kosong.");
+        return;
+    }
+
+    // Ambil semua nilai terbaru
+    const updatedItem = {
+
+        vendor: normalizeText(
+            document.getElementById("editVendor").value
+        ),
+
+        kode: newCode,
+
+        nama: normalizeText(
+            document.getElementById("editNama").value
+        ),
+
+        kategori: normalizeText(
+            document.getElementById("editKategori").value
+        ),
+
+        subkategori: normalizeText(
+            document.getElementById("editSubkategori").value
+        ),
+
+        warna: normalizeText(
+            document.getElementById("editWarna").value
+        ),
+
+        tier: normalizeText(
+            document.getElementById("editTier").value
+        ),
+
+        cbm: normalizeText(
+            document.getElementById("editCbm").value
+        ),
+
+        hts: normalizeText(
+            document.getElementById("editHts").value
+        ),
+
+        gambar: normalizeText(
+            document.getElementById("editGambar").value
+        ),
+
+        keterangan: normalizeText(
+            document.getElementById("editKeterangan").value
+        )
+
+    };
+
+    if (!updatedItem.nama) {
+        alert("Item Name tidak boleh kosong.");
+        return;
+    }
+
+    const oldDocId = oldItem._docId || oldCode;
+
+    const newDocRef = db
+        .collection(ITEMS_COLLECTION)
+        .doc(newCode);
+
+    const saveButton = document.getElementById(
+        "saveEditButton"
+    );
+
+    try {
+
+        saveButton.disabled = true;
+        saveButton.textContent = "SAVING...";
+
+        setStatus(
+            `Updating item ${oldCode}...`,
+            "info"
+        );
+
+        // Periksa apakah kode baru sudah digunakan
+        if (newCode !== oldDocId) {
+
+            const duplicate = await newDocRef.get();
+
+            if (duplicate.exists) {
+                throw new Error(
+                    `Item Code ${newCode} sudah digunakan oleh item lain.`
+                );
+            }
+
+        }
+
+        // Batch memastikan pemindahan dokumen dan
+        // penghapusan dokumen lama dilakukan bersama.
+        const batch = db.batch();
+
+        batch.set(
+            newDocRef,
+            updatedItem
+        );
+
+        // Jika kode berubah, hapus dokumen lama
+        if (newCode !== oldDocId) {
+
+            const oldDocRef = db
+                .collection(ITEMS_COLLECTION)
+                .doc(oldDocId);
+
+            batch.delete(oldDocRef);
+
+        }
+
+        await batch.commit();
+
+        // Update data lokal
+        delete data[oldCode];
+
+        data[newCode] = {
+            ...updatedItem,
+            _docId: newCode
+        };
+
+        // Perbarui dropdown
+        initDropdowns();
+
+        // Tampilkan item yang sudah diedit
+        filteredItems = [newCode];
+        currentIndex = 0;
+        currentMode = "single";
+
+        kodeSelector.value = newCode;
+        kategoriSelector.value = "";
+        vendorSelector.value = "";
+        KodeSearch.value = "";
+
+        showItem(0);
+
+        setStatus(
+            `Item ${newCode} successfully updated.`,
+            "success"
+        );
+
+        alert(
+            "Data item berhasil diperbarui di Firestore."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error("EDIT ITEM ERROR:", error);
+
+        setStatus(
+            `Update failed: ${error.message}`,
+            "error"
+        );
+
+        alert(
+            `Gagal memperbarui item:\n${error.message}`
+        );
+
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.textContent = "💾 SAVE CHANGES";
+        }
+    }
+}
+
+// ========================================================
+// CANCEL EDIT
+// ========================================================
+function cancelEditItem() {
+    showItem(currentIndex);
+
+}
+
+// REGISTER GLOBAL FUNCTIONS
+
+window.editSelectedItem = editSelectedItem;
+window.saveEditedItem = saveEditedItem;
+window.cancelEditItem = cancelEditItem;
 
 // ========================================================
 // DISPLAY MULTIPLE
@@ -1084,10 +1430,12 @@ Data ini akan dihapus permanen.`
             "info"
         );
 
+        const docId = data[code]._docId || code;
+
         await db
-            .collection(ITEMS_COLLECTION)
-            .doc(code)
-            .delete();
+        .collection(ITEMS_COLLECTION)
+        .doc(docId)
+        .delete();
 
         delete data[code];
         initDropdowns();
