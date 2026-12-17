@@ -180,3 +180,118 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     #itemDetail img { max-height: 50vh; }
     .item-card { flex-direction: column; }
 }
+
+/* =========================================
+   EDIT ITEM FORM
+========================================= */
+
+.edit-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.edit-field label {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.edit-field input,
+.edit-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d5d9df;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+    color: #222;
+}
+
+.edit-field textarea {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.edit-field input:focus,
+.edit-field textarea:focus {
+    outline: none;
+    border-color: #b28b4b;
+    box-shadow: 0 0 0 2px rgba(178,139,75,.15);
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.edit-action-area,
+.item-delete-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.edit-item-button,
+.save-item-button,
+.cancel-edit-button,
+.delete-item-button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-item-button,
+.save-item-button {
+    background: #16734a;
+}
+
+.cancel-edit-button {
+    background: #64748b;
+}
+
+.delete-item-button {
+    background: #b52e35;
+}
+
+.edit-item-button:hover,
+.save-item-button:hover {
+    background: #105b39;
+}
+
+.delete-item-button:hover {
+    background: #92242a;
+}
+
+.edit-item-button:disabled,
+.save-item-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+    .edit-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .edit-action-area button,
+    .item-delete-area button {
+        width: 100%;
+    }
+}
+
