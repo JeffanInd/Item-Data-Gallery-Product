@@ -232,66 +232,89 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     grid-column: 1 / -1;
 }
 
-.edit-action-area,
+
+/* AREA TOMBOL EDIT DAN DELETE */
 .item-delete-area {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: row;
+    align-items: stretch;
     gap: 12px;
-    margin-top: 22px;
+    margin-top: 20px;
+    width: 100%;
 }
 
-.edit-item-button,
-.save-item-button,
-.cancel-edit-button,
-.delete-item-button {
-    padding: 12px 20px;
+/* UKURAN TOMBOL SAMA */
+.item-delete-area .edit-item-button,
+.item-delete-area .delete-item-button {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    margin-top: 0;
+    padding: 12px 16px;
     border: none;
     border-radius: 7px;
     color: white;
+    font-size: 14px;
     font-weight: 600;
+    text-align: center;
     cursor: pointer;
 }
 
-.edit-item-button,
-.save-item-button {
+/* TOMBOL EDIT */
+.item-delete-area .edit-item-button {
     background: #16734a;
 }
 
-.cancel-edit-button {
-    background: #64748b;
-}
-
-.delete-item-button {
-    background: #b52e35;
-}
-
-.edit-item-button:hover,
-.save-item-button:hover {
+.item-delete-area .edit-item-button:hover {
     background: #105b39;
 }
 
-.delete-item-button:hover {
+/* TOMBOL DELETE */
+.item-delete-area .delete-item-button {
+    background: #b52e35;
+}
+
+.item-delete-area .delete-item-button:hover {
     background: #92242a;
 }
 
-.edit-item-button:disabled,
-.save-item-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
+/* AREA TOMBOL SIMPAN DAN BATAL */
+.edit-action-area {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    margin-top: 22px;
+    width: 100%;
 }
 
+.edit-action-area button {
+    flex: 1;
+    width: 0;
+    margin-top: 0;
+    padding: 12px 16px;
+}
+
+/* RESPONSIVE ANDROID */
 @media (max-width: 650px) {
-    .edit-form-grid {
-        grid-template-columns: 1fr;
+    .item-delete-area {
+        flex-direction: row;
     }
 
-    .full-width {
-        grid-column: auto;
-    }
-
-    .edit-action-area button,
     .item-delete-area button {
-        width: 100%;
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        font-size: 13px;
+        padding: 11px 8px;
+    }
+
+    .edit-action-area {
+        flex-direction: row;
+    }
+
+    .edit-action-area button {
+        flex: 1;
+        width: 0;
     }
 }
 
