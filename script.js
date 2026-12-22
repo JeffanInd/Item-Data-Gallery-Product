@@ -1892,21 +1892,11 @@ function resetGallery() {
 // ========================================================
 // NAVIGATION LINKS
 // ========================================================
-function backToPurchaseOrder() {
-    window.location.href =
-        "https://jeffanind.github.io/Purchase-Order/";
-
-}
-
 function backToApp1() {
     window.location.href =
         "https://jeffanind.github.io/Appl-System-Dashboard/";
 
 }
-
-window.backToPurchaseOrder =
-    backToPurchaseOrder;
-
 window.backToApp1 =
     backToApp1;
 
